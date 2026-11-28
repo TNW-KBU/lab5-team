@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Lecturer Dashboard{% endblock %}
+{% block content %}
+<h1>Lecturer Dashboard</h1>
+<p class="muted">Restricted area: Lecturer group or superuser only.{% if user.faculty and not user.is_admin_role %} Showing requests from <b>{{ user.faculty }}</b>.{% endif %}</p>
+
+<section class="card">
+  <h2>Pending review ({{ pending|length }})</h2>
+  {% include "internships/_review_table.html" with rows=pending show_actions=True %}
+</section>
+
+<section class="card">
+  <h2>Recently reviewed</h2>
+  {% include "internships/_review_table.html" with rows=reviewed show_actions=False %}
+</section>
+{% endblock %}

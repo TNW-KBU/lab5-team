@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Welcome, {{ user.get_full_name|default:user.username }}</h1>
+<p class="muted">You are logged in as <span class="badge role">{{ role }}</span></p>
+
+<div class="grid">
+
+  {% if user.is_student %}
+  <section class="card">
+    <h2>My Requests</h2>
+    <div class="stats" style="margin-bottom:14px">
+      <div class="stat"><b>{{ my_counts.PENDING }}</b><span>Pending</span></div>
+      <div class="stat"><b>{{ my_counts.APPROVED }}</b><span>Approved</span></div>
+      <div class="stat"><b>{{ my_counts.REJECTED }}</b><span>Rejected</span></div>
+    </div>
+    {% if my_requests %}
+      <table>
+        <tr><th>Company</th><th>Position</th><th>Status</th></tr>
+        {% for r in my_requests %}
+        <tr><td>{{ r.company_name }}</td><td>{{ r.position }}</td><td><span class="badge {{ r.status }}">{{ r.get_status_display }}</span></td></tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="muted">You haven't submitted any internship requests yet.</p>
+    {% endif %}
+    <p style="margin-top:14px">
+      <a class="btn" href="{% url 'request_create' %}">New request</a>
+      <a class="btn secondary" href="{% url 'my_requests' %}">View all</a>
+    </p>
+  </section>
+  {% endif %}
+
+  {% if user.is_lecturer or user.is_superuser %}
+  <section class="card">
+    <h2>Review Queue</h2>
+    <p class="muted">{{ review_queue_count }} request{{ review_queue_count|pluralize }} awaiting review{% if user.faculty and not user.is_admin_role %} in {{ user.faculty }}{% endif %}.</p>
+    {% if review_queue %}
+      <table>
+        <tr><th>Student</th><th>Company / Position</th><th></th></tr>
+        {% for r in review_queue %}
+        <tr>
+          <td>{{ r.student.username }}{% if r.student.student_id %}<br><span class="muted">{{ r.student.student_id }}</span>{% endif %}</td>
+          <td>{{ r.company_name }}<br><span class="muted">{{ r.position }}</span></td>
+          <td style="white-space:nowrap">
+            <form class="inline" method="post" action="{% url 'request_decide' r.pk %}">{% csrf_token %}
+              <input type="hidden" name="next" value="{% url 'dashboard' %}">
+              <button class="btn small" name="decision" value="approve">Approve</button>
+              <button class="btn small danger" name="decision" value="reject">Reject</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+    <p style="margin-top:14px"><a class="btn secondary" href="{% url 'lecturer_dashboard' %}">Open lecturer dashboard</a></p>
+  </section>
+  {% endif %}
+
+  {% if user.is_admin_role %}
+  <section class="card">
+    <h2>User Controls</h2>
+    <div class="stats" style="margin-bottom:14px">
+      <div class="stat"><b>{{ user_stats.total }}</b><span>Users</span></div>
+      <div class="stat"><b>{{ user_stats.students }}</b><span>Students</span></div>
+      <div class="stat"><b>{{ user_stats.lecturers }}</b><span>Lecturers</span></div>
+      <div class="stat"><b>{{ user_stats.requests }}</b><span>Requests</span></div>
+    </div>
+    <table>
+      <tr><th>Newest users</th><th>Role</th></tr>
+      {% for u in recent_users %}
+      <tr><td>{{ u.username }}</td><td>{{ u.role }}</td></tr>
+      {% endfor %}
+    </table>
+    {% if user.is_staff %}
+    <p style="margin-top:14px">
+      <a class="btn" href="{% url 'admin:accounts_customuser_changelist' %}">Manage users</a>
+      <a class="btn secondary" href="{% url 'admin:auth_group_changelist' %}">Roles / groups</a>
+      <a class="btn secondary" href="{% url 'admin:internships_internshiprequest_changelist' %}">All requests</a>
+    </p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if role == "No role assigned" %}
+  <section class="card">
+    <h2>No role yet</h2>
+    <p class="muted">Your account has not been assigned a role. Ask an administrator to add you to the Student, Lecturer or Admin group.</p>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}

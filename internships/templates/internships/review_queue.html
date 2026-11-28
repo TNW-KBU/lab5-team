@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Review Queue{% endblock %}
+{% block content %}
+<h1>Review Queue</h1>
+<section class="card">
+  <h2>Pending ({{ pending|length }})</h2>
+  {% include "internships/_review_table.html" with rows=pending show_actions=True %}
+</section>
+<section class="card">
+  <h2>Reviewed</h2>
+  {% include "internships/_review_table.html" with rows=reviewed show_actions=False %}
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<h1>My Profile</h1>
+<div class="card">
+  <dl>
+    <dt>Username</dt><dd>{{ user.username }}</dd>
+    <dt>Full name</dt><dd>{{ user.get_full_name|default:"—" }}</dd>
+    <dt>Email</dt><dd>{{ user.email|default:"—" }}</dd>
+    <dt>Student ID</dt><dd>{{ user.student_id|default:"—" }}</dd>
+    <dt>Faculty</dt><dd>{{ user.faculty|default:"—" }}</dd>
+    <dt>Role</dt><dd><span class="badge role">{{ role }}</span></dd>
+    <dt>Groups</dt><dd>{{ groups|join:", "|default:"—" }}</dd>
+    <dt>Joined</dt><dd>{{ user.date_joined|date:"d M Y" }}</dd>
+  </dl>
+</div>
+{% endblock %}

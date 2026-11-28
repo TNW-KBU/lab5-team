@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My Requests{% endblock %}
+{% block content %}
+<h1>My Internship Requests</h1>
+<p><a class="btn" href="{% url 'request_create' %}">New request</a></p>
+<section class="card">
+  {% if requests %}
+  <table>
+    <tr><th>#</th><th>Company</th><th>Position</th><th>Status</th><th>Reviewer comment</th><th>Submitted</th></tr>
+    {% for r in requests %}
+    <tr>
+      <td>{{ r.pk }}</td>
+      <td>{{ r.company_name }}</td>
+      <td>{{ r.position }}</td>
+      <td><span class="badge {{ r.status }}">{{ r.get_status_display }}</span></td>
+      <td>{{ r.review_comment|default:"—" }}{% if r.reviewed_by %}<br><span class="muted">by {{ r.reviewed_by.username }}</span>{% endif %}</td>
+      <td>{{ r.created_at|date:"d M Y H:i" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No requests yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
